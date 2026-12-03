@@ -19,6 +19,15 @@ export async function getAssessmentById(req, res, next) {
   }
 }
 
+export async function getAssessmentQuestions(req, res, next) {
+  try {
+    const questions = await assessmentsService.getAssessmentQuestions(req.params.id);
+    sendSuccess(res, questions);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function createAssessment(req, res, next) {
   try {
     const assessment = await assessmentsService.createAssessment(req.body);

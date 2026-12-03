@@ -27,3 +27,30 @@ export async function upsertPublicProfile(req, res, next) {
     next(err);
   }
 }
+
+export async function getMyCredentials(req, res, next) {
+  try {
+    const credentials = await publicProfilesService.getMyCredentials(req.user.id);
+    sendSuccess(res, credentials);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function issueCredential(req, res, next) {
+  try {
+    const credential = await publicProfilesService.issueCredential(req.user.id, req.params.attemptId);
+    sendSuccess(res, credential, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyCredential(req, res, next) {
+  try {
+    const credential = await publicProfilesService.verifyCredential(req.params.credentialId);
+    sendSuccess(res, credential);
+  } catch (err) {
+    next(err);
+  }
+}

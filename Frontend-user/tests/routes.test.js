@@ -18,14 +18,28 @@ const pageModules = [
   ['src/pages/auth/ForgotPasswordPage.jsx', 'Reset Password'],
   ['src/pages/onboarding/OnboardingPage.jsx', 'Set up your profile'],
   ['src/pages/dashboard/DashboardPage.jsx', 'Welcome back'],
-  ['src/pages/assessments/AssessmentsPage.jsx', 'JavaScript Assessments'],
+  ['src/pages/assessments/AssessmentsPage.jsx', 'Assessments'],
+  ['src/pages/skills/SkillDetailsPage.jsx', 'Prove'],
   ['src/pages/assessments/AssessmentInstructionsPage.jsx', 'Prove'],
   ['src/pages/assessments/AssessmentAttemptPage.jsx', 'Prove'],
+  ['src/pages/assessments/CodingChallengePage.jsx', 'Coding Challenge'],
   ['src/pages/assessments/AssessmentResultPage.jsx', 'Prove'],
   ['src/pages/reports/DetailedReportPage.jsx', 'Prove'],
   ['src/pages/reports/AssessmentHistoryPage.jsx', 'Assessment History'],
   ['src/pages/profile/ProfilePage.jsx', 'My Profile'],
   ['src/pages/profile/SettingsPage.jsx', 'Settings'],
+  ['src/pages/improvement/ImprovementPage.jsx', 'AI Improvement Center'],
+  ['src/pages/improvement/SkillGapsPage.jsx', 'Skill Gap Analysis'],
+  ['src/pages/improvement/RoadmapPage.jsx', 'Personalized Learning Roadmap'],
+  ['src/pages/practice/PracticeCenterPage.jsx', 'Practice Center'],
+  ['src/pages/practice/PracticeTopicPage.jsx', 'Topic Practice'],
+  ['src/pages/analytics/ProgressAnalyticsPage.jsx', 'Progress Analytics'],
+  ['src/pages/assessments/ReassessPage.jsx', 'Reassess'],
+  ['src/pages/public/PublicProfilePage.jsx', 'Prove'],
+  ['src/pages/public/PublicAttemptEvidencePage.jsx', 'Back to'],
+  ['src/pages/credentials/CredentialsPage.jsx', 'My Credentials'],
+  ['src/pages/credentials/EvidencePage.jsx', 'Project Evidence'],
+  ['src/pages/credentials/CredentialVerificationPage.jsx', 'Prove'],
 ];
 
 before(() => {
@@ -36,7 +50,7 @@ after(() => {
   if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
 });
 
-test('All 14 Frontend-user MVP1 pages compile and SSR-render without errors', async () => {
+test('All Frontend-user pages (MVP1 + MVP2 + MVP3) compile and SSR-render without errors', async () => {
   for (let i = 0; i < pageModules.length; i += 1) {
     const [relPath, expectedText] = pageModules[i];
     const result = await build({
@@ -67,23 +81,35 @@ test('All 14 Frontend-user MVP1 pages compile and SSR-render without errors', as
   }
 });
 
-test('Frontend-user AppRoutes.jsx defines all 14 MVP1 route paths', () => {
+test('Frontend-user AppRoutes.jsx defines all 26 student route patterns', () => {
   const content = readFileSync('src/routes/AppRoutes.jsx', 'utf-8');
   const expectedPaths = [
     'path="/"',
-    'path="/login"',
     'path="/register"',
-    'path="/forgot-password"',
+    'path="/login"',
     'path="/onboarding"',
     'path="/dashboard"',
     'path="/assessments"',
+    'path="/skills/:skillSlug"',
     'path="/assessments/:id/instructions"',
     'path="/assessments/:id/attempt"',
+    'path="/assessments/:id/coding"',
     'path="/assessments/:id/result/:attemptId"',
     'path="/reports/:attemptId"',
-    'path="/analytics/history"',
+    'path="/history"',
     'path="/profile"',
-    'path="/settings"',
+    'path="/improvement"',
+    'path="/skill-gaps"',
+    'path="/roadmap"',
+    'path="/practice"',
+    'path="/practice/:topicId"',
+    'path="/progress"',
+    'path="/reassess/:skillSlug"',
+    'path="/u/:username"',
+    'path="/u/:username/assessments/:attemptId"',
+    'path="/credentials"',
+    'path="/evidence"',
+    'path="/verification/:credentialId"',
   ];
   for (const routePath of expectedPaths) {
     assert.ok(content.includes(routePath), `AppRoutes.jsx missing ${routePath}`);

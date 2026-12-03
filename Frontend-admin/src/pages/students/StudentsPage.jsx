@@ -29,7 +29,7 @@ export default function StudentsPage() {
       key: 'actions',
       label: 'Actions',
       render: (row) => (
-        <Link to={`/students/${row._id}`} className="text-primary hover:underline text-sm">
+        <Link to={`/admin/students/${row._id}`} className="text-primary hover:underline text-sm">
           View Details →
         </Link>
       ),

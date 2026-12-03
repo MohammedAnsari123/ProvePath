@@ -8,7 +8,7 @@ export default function AdminSettingsPage() {
 
   function handleLogout() {
     logout();
-    navigate('/login');
+    navigate('/admin/login');
   }
 
   return (

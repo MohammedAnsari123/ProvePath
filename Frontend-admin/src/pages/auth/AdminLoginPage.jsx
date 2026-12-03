@@ -29,7 +29,7 @@ export default function AdminLoginPage() {
       }
       apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       setAuth(user, token);
-      navigate('/dashboard');
+      navigate('/admin/dashboard');
     } catch (err) {
       setError(getApiErrorMessage(err, mode === 'register' ? 'Registration failed.' : 'Login failed.'));
     } finally {

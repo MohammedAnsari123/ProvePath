@@ -6,16 +6,16 @@ import Badge from '../../components/common/Badge.jsx';
 import { getStudentDetails } from '../../services/admin.service.js';
 
 export default function StudentDetailsPage() {
-  const { userId } = useParams();
+  const { id } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getStudentDetails(userId)
+    getStudentDetails(id)
       .then((res) => setData(res.data))
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [userId]);
+  }, [id]);
 
   const columns = [
     {
@@ -42,7 +42,7 @@ export default function StudentDetailsPage() {
 
   return (
     <AdminShell>
-      <Link to="/students" className="text-primary text-sm hover:underline mb-4 inline-block">
+      <Link to="/admin/students" className="text-primary text-sm hover:underline mb-4 inline-block">
         ← Back to Students
       </Link>
       {loading ? (

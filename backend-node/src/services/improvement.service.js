@@ -1,7 +1,8 @@
 import { AssessmentAttempt } from '../models/AssessmentAttempt.js';
-import { Topic } from '../models/Topic.js';
 import { Question } from '../models/Question.js';
+import { Topic } from '../models/Topic.js';
 import { requestAIExplanation } from '../apis/aiService.api.js';
+import { AppError } from '../utils/response.js';
 
 export async function getSkillGaps(userId) {
   const attempts = await AssessmentAttempt.find({ userId, status: 'evaluated' })
@@ -45,5 +46,26 @@ export async function getLearningRoadmap(userId) {
 }
 
 export async function getPracticeQuestions(userId, topicId) {
-  return Question.find({ topicId }).select('-options.isCorrect').limit(10);
+  return Question.find({ topicId })
+    .select('-options.isCorrect -expectedOutput -expectedFixCode')
+    .limit(10);
+}
+
+export async function submitPracticeAnswer({ questionId, answer }) {
+  const question = await Question.findById(questionId);
+  if (!question) throw new AppError('Question not found', 404, 'NOT_FOUND');
+
+  let isCorrect = false;
+  if (question.type === 'mcq') {
+    const correctOption = question.options.find((o) => o.isCorrect);
+    isCorrect = Boolean(correctOption && answer === correctOption._id?.toString());
+  } else if (question.type === 'output_prediction' || question.type === 'debugging') {
+    isCorrect = answer?.trim() === question.expectedOutput?.trim();
+  }
+
+  return {
+    questionId: question._id,
+    isCorrect,
+    explanation: question.referenceExplanation || 'Review the topic fundamentals and try again.',
+  };
 }

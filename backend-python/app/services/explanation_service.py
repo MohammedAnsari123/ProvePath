@@ -1,13 +1,13 @@
 from pathlib import Path
-from app.providers.gemini import GeminiProvider
+from app.providers.router import ProviderRouter
 from app.schemas.explanation import ExplanationRequest, ExplanationResponse
 
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "answer_evaluation.txt"
 
 
 class ExplanationService:
-    def __init__(self, provider: GeminiProvider | None = None) -> None:
-        self.provider = provider or GeminiProvider()
+    def __init__(self, router: ProviderRouter | None = None) -> None:
+        self.router = router or ProviderRouter()
 
     async def explain(self, request: ExplanationRequest) -> ExplanationResponse:
         template = PROMPT_PATH.read_text(encoding="utf-8")
@@ -20,7 +20,8 @@ class ExplanationService:
             result_label="Correct" if request.isCorrect else "Incorrect",
         )
 
-        if not self.provider.api_key:
+        text = await self.router.generate(prompt)
+        if not text:
             return ExplanationResponse(
                 explanation=(
                     f"For {request.topicName}, compare your answer against the expected behavior: "
@@ -30,9 +31,8 @@ class ExplanationService:
                 recommendedFocus=request.topicName,
             )
 
-        text = await self.provider.generate(prompt)
         return ExplanationResponse(
-            explanation=text.strip(),
+            explanation=text,
             keyTakeaway=f"Focus on {request.topicName} execution rules.",
             recommendedFocus=request.topicName,
         )

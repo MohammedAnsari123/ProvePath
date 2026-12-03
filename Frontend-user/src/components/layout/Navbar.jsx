@@ -16,34 +16,52 @@ export default function Navbar() {
         <Link to="/dashboard" className="font-grotesk font-bold text-xl text-on-surface">
           Prove<span className="text-primary">Path</span>
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 overflow-x-auto">
           <Link
             to="/assessments"
-            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
           >
             Assessments
           </Link>
           <Link
-            to="/analytics/history"
-            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors"
+            to="/improvement"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
           >
-            History
+            Improvement
+          </Link>
+          <Link
+            to="/practice"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
+          >
+            Practice
+          </Link>
+          <Link
+            to="/progress"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
+          >
+            Progress
+          </Link>
+          <Link
+            to="/credentials"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
+          >
+            Credentials
+          </Link>
+          <Link
+            to="/evidence"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
+          >
+            Evidence
           </Link>
           <Link
             to="/profile"
-            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors"
+            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors whitespace-nowrap"
           >
             {user?.name || 'Profile'}
           </Link>
-          <Link
-            to="/settings"
-            className="text-on-surface-secondary hover:text-on-surface text-sm font-inter transition-colors"
-          >
-            Settings
-          </Link>
           <button
             onClick={handleLogout}
-            className="text-on-surface-secondary hover:text-red-400 text-sm font-inter transition-colors"
+            className="text-on-surface-secondary hover:text-red-400 text-sm font-inter transition-colors whitespace-nowrap"
           >
             Logout
           </button>

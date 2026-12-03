@@ -16,7 +16,7 @@ function AdminProtectedRoute({ children }) {
   return isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin') ? (
     children
   ) : (
-    <Navigate to="/login" replace />
+    <Navigate to="/admin/login" replace />
   );
 }
 
@@ -24,9 +24,9 @@ export default function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<AdminLoginPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route
-          path="/dashboard"
+          path="/admin/dashboard"
           element={
             <AdminProtectedRoute>
               <AdminDashboardPage />
@@ -34,7 +34,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/students"
+          path="/admin/students"
           element={
             <AdminProtectedRoute>
               <StudentsPage />
@@ -42,7 +42,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/students/:userId"
+          path="/admin/students/:id"
           element={
             <AdminProtectedRoute>
               <StudentDetailsPage />
@@ -50,7 +50,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/skills"
+          path="/admin/skills"
           element={
             <AdminProtectedRoute>
               <SkillsPage />
@@ -58,7 +58,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/topics"
+          path="/admin/topics"
           element={
             <AdminProtectedRoute>
               <TopicsPage />
@@ -66,7 +66,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/questions"
+          path="/admin/questions"
           element={
             <AdminProtectedRoute>
               <QuestionBankPage />
@@ -74,7 +74,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/assessments"
+          path="/admin/assessments"
           element={
             <AdminProtectedRoute>
               <AssessmentsManagementPage />
@@ -82,7 +82,7 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/reports"
+          path="/admin/reports"
           element={
             <AdminProtectedRoute>
               <ReportsPage />
@@ -90,14 +90,14 @@ export default function AppRoutes() {
           }
         />
         <Route
-          path="/settings"
+          path="/admin/settings"
           element={
             <AdminProtectedRoute>
               <AdminSettingsPage />
             </AdminProtectedRoute>
           }
         />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );

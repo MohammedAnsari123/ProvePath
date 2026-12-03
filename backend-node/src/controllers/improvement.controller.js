@@ -27,3 +27,12 @@ export async function getPracticeQuestions(req, res, next) {
     next(err);
   }
 }
+
+export async function submitPracticeAnswer(req, res, next) {
+  try {
+    const result = await improvementService.submitPracticeAnswer(req.body);
+    sendSuccess(res, result);
+  } catch (err) {
+    next(err);
+  }
+}

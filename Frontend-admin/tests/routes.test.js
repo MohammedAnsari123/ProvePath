@@ -63,19 +63,19 @@ test('All 10 Frontend-admin pages compile and SSR-render without errors', async 
   }
 });
 
-test('Frontend-admin AppRoutes.jsx defines all admin route paths', () => {
+test('Frontend-admin AppRoutes.jsx defines all 10 /admin/* route patterns', () => {
   const content = readFileSync('src/routes/AppRoutes.jsx', 'utf-8');
   const expectedPaths = [
-    'path="/login"',
-    'path="/dashboard"',
-    'path="/students"',
-    'path="/students/:userId"',
-    'path="/skills"',
-    'path="/topics"',
-    'path="/questions"',
-    'path="/assessments"',
-    'path="/reports"',
-    'path="/settings"',
+    'path="/admin/login"',
+    'path="/admin/dashboard"',
+    'path="/admin/students"',
+    'path="/admin/students/:id"',
+    'path="/admin/skills"',
+    'path="/admin/topics"',
+    'path="/admin/questions"',
+    'path="/admin/assessments"',
+    'path="/admin/reports"',
+    'path="/admin/settings"',
   ];
   for (const routePath of expectedPaths) {
     assert.ok(content.includes(routePath), `AppRoutes.jsx missing ${routePath}`);

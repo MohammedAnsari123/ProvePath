@@ -1,10 +1,15 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import AppShell from '../../components/layout/AppShell.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import Button from '../../components/common/Button.jsx';
-import { getAssessmentById, saveAnswer, submitAttempt } from '../../services/assessment.service.js';
-import apiClient from '../../services/apiClient.js';
+import {
+  getActiveAttempt,
+  getAssessmentById,
+  getAssessmentQuestions,
+  saveAnswer,
+  submitAttempt,
+} from '../../services/assessment.service.js';
 
 function Timer({ expiresAt, onExpire }) {
   const [remaining, setRemaining] = useState(0);
@@ -34,7 +39,7 @@ function Timer({ expiresAt, onExpire }) {
 function MCQQuestion({ question, value, onChange }) {
   return (
     <div className="space-y-3">
-      {question.options.map((opt, i) => (
+      {(question.options || []).map((opt, i) => (
         <label
           key={i}
           className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-colors ${value === opt._id ? 'border-primary bg-primary/10' : 'border-outline bg-background hover:border-outline/60'}`}
@@ -105,10 +110,17 @@ function DebuggingQuestion({ question, value, onChange }) {
   );
 }
 
-function CodingQuestion({ question, value, onChange }) {
+function CodingQuestion({ question, value, onChange, assessmentId, attemptId }) {
   return (
     <div className="space-y-4">
-      <p className="text-on-surface-secondary text-sm font-inter">{question.prompt}</p>
+      <div className="flex justify-end">
+        <Link
+          to={`/assessments/${assessmentId}/coding?attemptId=${attemptId || ''}&questionId=${question._id}`}
+          className="text-xs text-primary hover:underline font-inter"
+        >
+          Open in Full Coding Sandbox →
+        </Link>
+      </div>
       <textarea
         value={value || question.starterCode || ''}
         onChange={(e) => onChange(e.target.value)}
@@ -129,6 +141,7 @@ export default function AssessmentAttemptPage() {
   const [questions, setQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [reviewFlags, setReviewFlags] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(null);
@@ -136,18 +149,14 @@ export default function AssessmentAttemptPage() {
   useEffect(() => {
     async function load() {
       try {
-        const aRes = await getAssessmentById(id);
-        const a = aRes.data;
-        setAssessment(a);
-
-        const qPromises = (a.questionIds || []).map((qId) =>
-          apiClient.get(`/questions/${qId}`).then((r) => r.data.data)
-        );
-        const qs = await Promise.all(qPromises);
-        setQuestions(qs);
-
-        const attRes = await apiClient.get(`/attempts/assessment/${id}/active`);
-        setAttempt(attRes.data.data);
+        const [aRes, qRes, attRes] = await Promise.all([
+          getAssessmentById(id),
+          getAssessmentQuestions(id),
+          getActiveAttempt(id),
+        ]);
+        setAssessment(aRes.data);
+        setQuestions(qRes.data || []);
+        setAttempt(attRes.data);
       } catch (err) {
         console.error(err);
       } finally {
@@ -160,7 +169,15 @@ export default function AssessmentAttemptPage() {
   function handleAnswerChange(questionId, value) {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
     if (attemptId) {
-      saveAnswer(attemptId, questionId, value).catch(console.error);
+      saveAnswer(attemptId, questionId, value, reviewFlags[questionId]).catch(console.error);
+    }
+  }
+
+  function toggleReview(questionId) {
+    const nextFlag = !reviewFlags[questionId];
+    setReviewFlags((prev) => ({ ...prev, [questionId]: nextFlag }));
+    if (attemptId) {
+      saveAnswer(attemptId, questionId, answers[questionId], nextFlag).catch(console.error);
     }
   }
 
@@ -221,7 +238,15 @@ export default function AssessmentAttemptPage() {
                   <button
                     key={i}
                     onClick={() => setCurrentIdx(i)}
-                    className={`w-full aspect-square rounded-lg text-sm font-mono font-bold transition-colors ${i === currentIdx ? 'bg-primary text-[#101513]' : answers[q._id] ? 'bg-primary/20 text-primary border border-primary/40' : 'bg-background border border-outline text-on-surface-secondary hover:border-outline/60'}`}
+                    className={`w-full aspect-square rounded-lg text-sm font-mono font-bold transition-colors ${
+                      i === currentIdx
+                        ? 'bg-primary text-[#101513]'
+                        : reviewFlags[q._id]
+                          ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40'
+                          : answers[q._id]
+                            ? 'bg-primary/20 text-primary border border-primary/40'
+                            : 'bg-background border border-outline text-on-surface-secondary hover:border-outline/60'
+                    }`}
                   >
                     {i + 1}
                   </button>
@@ -233,18 +258,31 @@ export default function AssessmentAttemptPage() {
           <div className="lg:col-span-3">
             {question ? (
               <div className="bg-surface border border-outline rounded-xl p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-on-surface-secondary text-xs font-inter uppercase tracking-wide">
-                    {question.type?.replace('_', ' ')}
-                  </span>
-                  <span className="text-on-surface-secondary text-xs">•</span>
-                  <span className="text-on-surface-secondary text-xs capitalize">
-                    {question.difficulty}
-                  </span>
-                  <span className="text-on-surface-secondary text-xs">•</span>
-                  <span className="text-on-surface-secondary text-xs">
-                    {question.marks || 1} mark{question.marks !== 1 ? 's' : ''}
-                  </span>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-on-surface-secondary text-xs font-inter uppercase tracking-wide">
+                      {question.type?.replace('_', ' ')}
+                    </span>
+                    <span className="text-on-surface-secondary text-xs">•</span>
+                    <span className="text-on-surface-secondary text-xs capitalize">
+                      {question.difficulty}
+                    </span>
+                    <span className="text-on-surface-secondary text-xs">•</span>
+                    <span className="text-on-surface-secondary text-xs">
+                      {question.marks || 1} mark{question.marks !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleReview(question._id)}
+                    className={`text-xs px-2.5 py-1 rounded border transition-colors ${
+                      reviewFlags[question._id]
+                        ? 'border-yellow-500/40 bg-yellow-500/10 text-yellow-400'
+                        : 'border-outline text-on-surface-secondary hover:text-on-surface'
+                    }`}
+                  >
+                    {reviewFlags[question._id] ? '★ Marked for Review' : '☆ Mark for Review'}
+                  </button>
                 </div>
                 <h2 className="font-inter font-medium text-on-surface text-lg mb-6">
                   {question.prompt}
@@ -276,6 +314,8 @@ export default function AssessmentAttemptPage() {
                     question={question}
                     value={answers[question._id]}
                     onChange={(v) => handleAnswerChange(question._id, v)}
+                    assessmentId={id}
+                    attemptId={attemptId}
                   />
                 )}
 

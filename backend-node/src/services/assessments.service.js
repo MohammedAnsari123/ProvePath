@@ -1,21 +1,21 @@
 import { Assessment } from '../models/Assessment.js';
-import { Skill } from '../models/Skill.js';
+import * as assessmentRepo from '../repositories/assessment.repository.js';
 import { AppError } from '../utils/response.js';
 
 export async function getAssessmentsBySkill(skillIdOrSlug) {
-  let skillId = skillIdOrSlug;
-  if (!/^[0-9a-fA-F]{24}$/.test(skillIdOrSlug)) {
-    const skill = await Skill.findOne({ slug: skillIdOrSlug });
-    if (!skill) return [];
-    skillId = skill._id;
-  }
-  return Assessment.find({ skillId, isPublished: true }).sort({ createdAt: -1 });
+  return assessmentRepo.findPublishedBySkillSlugOrId(skillIdOrSlug);
 }
 
 export async function getAssessmentById(id) {
-  const a = await Assessment.findById(id).populate('skillId', 'name slug');
+  const a = await assessmentRepo.findAssessmentById(id);
   if (!a) throw new AppError('Assessment not found', 404, 'NOT_FOUND');
   return a;
+}
+
+export async function getAssessmentQuestions(id) {
+  const a = await Assessment.findById(id).select('questionIds title durationMinutes');
+  if (!a) throw new AppError('Assessment not found', 404, 'NOT_FOUND');
+  return assessmentRepo.findSanitizedQuestions(a.questionIds || []);
 }
 
 export async function createAssessment(data) {

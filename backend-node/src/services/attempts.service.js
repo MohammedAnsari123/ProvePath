@@ -1,17 +1,26 @@
-import { AssessmentAttempt } from '../models/AssessmentAttempt.js';
 import { Assessment } from '../models/Assessment.js';
+import { AssessmentAttempt } from '../models/AssessmentAttempt.js';
 import { Question } from '../models/Question.js';
+import { UserSkillProgress } from '../models/UserSkillProgress.js';
+import * as attemptRepo from '../repositories/attempt.repository.js';
 import { AppError } from '../utils/response.js';
 
 export async function startAttempt(userId, assessmentId) {
-  const existing = await AssessmentAttempt.findOne({ userId, assessmentId, status: 'in_progress' });
-  if (existing) return existing;
+  const existing = await attemptRepo.findActiveAttempt(userId, assessmentId);
+  if (existing) {
+    if (existing.expiresAt && new Date() > existing.expiresAt) {
+      existing.status = 'timed_out';
+      await existing.save();
+    } else {
+      return existing;
+    }
+  }
 
   const assessment = await Assessment.findById(assessmentId);
   if (!assessment) throw new AppError('Assessment not found', 404, 'NOT_FOUND');
 
   const expiresAt = new Date(Date.now() + assessment.durationMinutes * 60 * 1000);
-  const attempt = await AssessmentAttempt.create({
+  return attemptRepo.createAttempt({
     userId,
     assessmentId,
     status: 'in_progress',
@@ -23,29 +32,39 @@ export async function startAttempt(userId, assessmentId) {
     topicBreakdown: [],
     expiresAt,
   });
-  return attempt;
 }
 
 export async function getActiveAttempt(userId, assessmentId) {
-  return AssessmentAttempt.findOne({ userId, assessmentId, status: 'in_progress' });
+  return attemptRepo.findActiveAttempt(userId, assessmentId);
 }
 
-export async function saveAnswer(attemptId, userId, { questionId, answer }) {
-  const attempt = await AssessmentAttempt.findOne({ _id: attemptId, userId, status: 'in_progress' });
+export async function saveAnswer(attemptId, userId, { questionId, answer, markedForReview }) {
+  const attempt = await AssessmentAttempt.findOne({
+    _id: attemptId,
+    userId,
+    status: 'in_progress',
+  });
   if (!attempt) throw new AppError('Active attempt not found', 404, 'NOT_FOUND');
+
+  if (attempt.expiresAt && new Date() > attempt.expiresAt) {
+    attempt.status = 'timed_out';
+    await attempt.save();
+    throw new AppError('Assessment time limit expired', 400, 'ATTEMPT_EXPIRED');
+  }
 
   const idx = attempt.answers.findIndex((a) => a.questionId?.toString() === questionId);
   if (idx >= 0) {
-    attempt.answers[idx].answer = answer;
+    if (answer !== undefined) attempt.answers[idx].answer = answer;
+    if (markedForReview !== undefined) attempt.answers[idx].markedForReview = markedForReview;
   } else {
-    attempt.answers.push({ questionId, answer });
+    attempt.answers.push({ questionId, answer, markedForReview: Boolean(markedForReview) });
   }
   await attempt.save();
   return attempt;
 }
 
 export async function submitAttempt(attemptId, userId) {
-  const attempt = await AssessmentAttempt.findOne({ _id: attemptId, userId });
+  const attempt = await attemptRepo.findUserAttempt(attemptId, userId);
   if (!attempt) throw new AppError('Attempt not found', 404, 'NOT_FOUND');
   if (attempt.status !== 'in_progress') {
     throw new AppError('Attempt already submitted', 400, 'BAD_REQUEST');
@@ -64,10 +83,9 @@ export async function submitAttempt(attemptId, userId) {
     maxScore += marks;
     const topicId = question.topicId?.toString();
     if (!topicMap[topicId]) {
-      topicMap[topicId] = { topicId, correct: 0, total: 0, marks: 0, maxMarks: 0 };
+      topicMap[topicId] = { topicId, score: 0, maxScore: 0 };
     }
-    topicMap[topicId].total += 1;
-    topicMap[topicId].maxMarks += marks;
+    topicMap[topicId].maxScore += marks;
 
     const userAnswer = attempt.answers.find(
       (a) => a.questionId?.toString() === question._id.toString()
@@ -85,8 +103,7 @@ export async function submitAttempt(attemptId, userId) {
     userAnswer.isCorrect = isCorrect;
     if (isCorrect) {
       totalScore += marks;
-      topicMap[topicId].correct += 1;
-      topicMap[topicId].marks += marks;
+      topicMap[topicId].score += marks;
     }
   }
 
@@ -95,7 +112,7 @@ export async function submitAttempt(attemptId, userId) {
 
   const topicBreakdown = Object.values(topicMap).map((t) => ({
     ...t,
-    percentage: t.maxMarks > 0 ? Math.round((t.marks / t.maxMarks) * 100) : 0,
+    percentage: t.maxScore > 0 ? Math.round((t.score / t.maxScore) * 100) : 0,
   }));
 
   attempt.status = 'evaluated';
@@ -106,6 +123,26 @@ export async function submitAttempt(attemptId, userId) {
   attempt.topicBreakdown = topicBreakdown;
   attempt.submittedAt = new Date();
   await attempt.save();
+
+  if (assessment.skillId) {
+    const existingProgress = await UserSkillProgress.findOne({
+      userId,
+      skillId: assessment.skillId,
+    });
+    const bestScore = Math.max(existingProgress?.bestScore || 0, percentage);
+    await UserSkillProgress.findOneAndUpdate(
+      { userId, skillId: assessment.skillId },
+      {
+        $set: {
+          latestScore: percentage,
+          bestScore,
+          lastAttemptAt: new Date(),
+        },
+        $inc: { attemptsCount: 1 },
+      },
+      { upsert: true }
+    );
+  }
 
   return attempt;
 }

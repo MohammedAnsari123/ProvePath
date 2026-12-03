@@ -24,6 +24,7 @@ import { Admin } from '../src/models/Admin.js';
 import { StudentProfile } from '../src/models/StudentProfile.js';
 import { RefreshToken } from '../src/models/RefreshToken.js';
 import { AuditLog } from '../src/models/AuditLog.js';
+import { Credential } from '../src/models/Credential.js';
 import { Skill } from '../src/models/Skill.js';
 import { Topic } from '../src/models/Topic.js';
 import { Question } from '../src/models/Question.js';
@@ -334,9 +335,12 @@ test('All 14 controllers execute successfully with mocked Mongoose queries', asy
 
   // 13. publicProfilesController.getPublicProfile
   t.mock.method(PublicProfile, 'findOne', async () => ({
-    userId: 'u1',
+    userId: '507f1f77bcf86cd799439011',
     username: 'rahul',
     isPublic: true,
+  }));
+  t.mock.method(Credential, 'find', () => ({
+    populate: async () => [],
   }));
   const pubRes = createMockRes();
   await publicProfilesController.getPublicProfile({ params: { username: 'rahul' } }, pubRes, (e) => {

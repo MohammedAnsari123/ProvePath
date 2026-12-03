@@ -2,14 +2,14 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import useAdminAuthStore from '../../store/adminAuthStore.js';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { to: '/students', label: 'Students', icon: '👥' },
-  { to: '/skills', label: 'Skills', icon: '🧩' },
-  { to: '/topics', label: 'Topics', icon: '📚' },
-  { to: '/questions', label: 'Question Bank', icon: '❓' },
-  { to: '/assessments', label: 'Assessments', icon: '📝' },
-  { to: '/reports', label: 'Reports & Attempts', icon: '📈' },
-  { to: '/settings', label: 'Settings', icon: '⚙️' },
+  { to: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
+  { to: '/admin/students', label: 'Students', icon: '👥' },
+  { to: '/admin/skills', label: 'Skills', icon: '🧩' },
+  { to: '/admin/topics', label: 'Topics', icon: '📚' },
+  { to: '/admin/questions', label: 'Question Bank', icon: '❓' },
+  { to: '/admin/assessments', label: 'Assessments', icon: '📝' },
+  { to: '/admin/reports', label: 'Reports & Attempts', icon: '📈' },
+  { to: '/admin/settings', label: 'Settings', icon: '⚙️' },
 ];
 
 export default function AdminShell({ children }) {
@@ -19,14 +19,14 @@ export default function AdminShell({ children }) {
 
   function handleLogout() {
     logout();
-    navigate('/login');
+    navigate('/admin/login');
   }
 
   return (
     <div className="min-h-screen bg-background text-on-surface flex">
       <aside className="w-64 bg-surface border-r border-outline flex flex-col">
         <div className="h-16 px-6 flex items-center border-b border-outline">
-          <Link to="/dashboard" className="font-grotesk font-bold text-xl">
+          <Link to="/admin/dashboard" className="font-grotesk font-bold text-xl">
             Prove<span className="text-primary">Path</span>{' '}
             <span className="text-xs font-inter text-on-surface-secondary">Admin</span>
           </Link>

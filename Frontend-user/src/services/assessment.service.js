@@ -1,5 +1,20 @@
 import apiClient from './apiClient.js';
 
+export async function getSkills() {
+  const res = await apiClient.get('/skills');
+  return res.data;
+}
+
+export async function getSkillBySlug(slug) {
+  const res = await apiClient.get(`/skills/${slug}`);
+  return res.data;
+}
+
+export async function getTopicsBySkill(skillId) {
+  const res = await apiClient.get(`/topics/skill/${skillId}`);
+  return res.data;
+}
+
 export async function getAssessmentsBySkill(skillId) {
   const res = await apiClient.get(`/assessments/skill/${skillId}`);
   return res.data;
@@ -7,6 +22,11 @@ export async function getAssessmentsBySkill(skillId) {
 
 export async function getAssessmentById(id) {
   const res = await apiClient.get(`/assessments/${id}`);
+  return res.data;
+}
+
+export async function getAssessmentQuestions(id) {
+  const res = await apiClient.get(`/assessments/${id}/questions`);
   return res.data;
 }
 
@@ -20,8 +40,12 @@ export async function getActiveAttempt(assessmentId) {
   return res.data;
 }
 
-export async function saveAnswer(attemptId, questionId, answer) {
-  const res = await apiClient.patch(`/attempts/${attemptId}/answer`, { questionId, answer });
+export async function saveAnswer(attemptId, questionId, answer, markedForReview) {
+  const res = await apiClient.patch(`/attempts/${attemptId}/answer`, {
+    questionId,
+    answer,
+    markedForReview,
+  });
   return res.data;
 }
 
@@ -30,11 +54,13 @@ export async function submitAttempt(attemptId) {
   return res.data;
 }
 
-export async function getQuestionsByAssessment(assessmentId) {
-  const a = await getAssessmentById(assessmentId);
-  const assessment = a.data;
-  const questionPromises = assessment.questionIds.map((id) =>
-    apiClient.get(`/questions/${id}`).then((r) => r.data.data)
-  );
-  return Promise.all(questionPromises);
+export async function submitCode({ attemptId, questionId, code, languageId, stdin }) {
+  const res = await apiClient.post('/submissions', {
+    attemptId,
+    questionId,
+    code,
+    languageId,
+    stdin,
+  });
+  return res.data;
 }
