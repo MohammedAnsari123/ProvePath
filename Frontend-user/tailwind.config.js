@@ -1,0 +1,48 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#101513',
+        'secondary-bg': '#173B2C',
+        emerald: '#10B981',
+        primary: '#26C289',
+        'on-primary': '#002113',
+        'primary-container': '#173B2C',
+        'on-primary-container': '#BEFFDB',
+        secondary: '#8DB4A0',
+        'on-secondary': '#002115',
+        'secondary-container': '#123728',
+        'on-secondary-container': '#D2FAE4',
+        surface: '#101513',
+        'on-surface': '#EDF2EE',
+        'surface-container-low': '#141917',
+        'surface-container': '#181D1B',
+        'surface-container-high': '#202623',
+        'surface-container-highest': '#2C322F',
+        'on-surface-variant': '#A7ACA9',
+        outline: '#434845',
+        'outline-variant': '#26332C',
+        success: '#26C289',
+        warning: '#F59E0B',
+        error: '#FF5449',
+      },
+      fontFamily: {
+        display: ['"Space Grotesk"', 'sans-serif'],
+        headline: ['"Space Grotesk"', 'sans-serif'],
+        body: ['"Inter"', 'sans-serif'],
+        mono: ['"Space Mono"', 'monospace'],
+      },
+      borderRadius: {
+        sm: '4px',
+        DEFAULT: '8px',
+        md: '12px',
+        lg: '16px',
+        xl: '20px',
+      },
+    },
+  },
+  plugins: [],
+};

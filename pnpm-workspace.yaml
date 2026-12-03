@@ -1,0 +1,5 @@
+packages:
+  - "Frontend-user"
+  - "Frontend-admin"
+  - "backend-node"
+  - "packages/*"
