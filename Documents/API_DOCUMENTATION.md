@@ -1,19 +1,32 @@
-# API Documentation (`backend-node`)
+# API Documentation
 
-Base URL: `http://localhost:4000/api/v1`
+## `backend-node` (Express.js + MongoDB)
+- **Base URL:** `http://localhost:4000/api/v1`
+- **Authentication:** Bearer JWT in `Authorization` header + HTTP-only refresh token cookie (`POST /api/v1/auth/refresh`).
+- **Response Format:** `{ success: boolean, message: string, data?: any, meta?: object, error?: { code, details } }`
 
-## Health
-- `GET /health` and `GET /api/v1/health` — Returns service health, environment, and MongoDB connection status.
+### Summary of Mounted Routers (`backend-node/src/routes/index.js`)
+- `/health` — Health & MongoDB readiness check
+- `/auth` — Student & Admin registration/login, refresh token rotation, logout, email verification, password reset, `/me`, `/change-password`
+- `/users` — Student profile & onboarding (`GET /profile`, `PATCH /profile`, `PUT /onboarding`)
+- `/skills` & `/topics` — Skill & topic catalog (public read, admin write)
+- `/questions` — Question bank CRUD (admin write, authenticated read)
+- `/assessments` — Assessment details, sanitized question delivery (`GET /:id/questions`), admin CRUD
+- `/attempts` — Start/resume attempt, autosave answer, submit & deterministic grading
+- `/submissions` — Judge0 code execution & status retrieval
+- `/results` — Summary & detailed attempt reports
+- `/improvement` — Skill gaps, learning roadmap, topic practice questions & practice answer submission
+- `/analytics` — Attempt history & per-skill progress tracking
+- `/evidence` — Student project evidence CRUD
+- `/profiles` — Public profiles (`/u/:username` backing), credential issuance & public verification (`/verification/:credentialId`)
+- `/admin` — Admin dashboard KPIs, student directory, student details, and attempt logs
 
-## Planned MVP 1 Endpoints (Phases 2–5)
-- `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
-- `PUT /students/onboarding`, `GET /students/profile`
-- `GET /skills`, `GET /skills/:slug`
-- `GET /assessments/:id`, `POST /attempts/start`, `POST /attempts/:attemptId/answer`, `POST /attempts/:attemptId/submit`
-- `GET /attempts/history`, `GET /attempts/:attemptId/result`
-- `Admin CRUD`: `/admin/skills`, `/admin/topics`, `/admin/questions`, `/admin/assessments`, `/admin/attempts`
+For full endpoint-by-endpoint details, see [API_SPECIFICATION.md](../docs/api/API_SPECIFICATION.md).
 
-## AI Service (`backend-python`)
-Base URL: `http://localhost:8000`
-- `GET /health` — Returns AI service status and configured LLM provider.
-- Internal routes (`X-Internal-Service-Key` required): `/api/v1/explanations`, `/api/v1/skill-analysis`, `/api/v1/recommendations` (MVP 2).
+## `backend-python` (FastAPI AI Microservice)
+- **Base URL:** `http://localhost:8000`
+- `GET /health` — Returns AI service status and configured provider (`gemini` / `groq` / `huggingface`).
+- **Internal Routes** *(require `X-Internal-Service-Key`)*:
+  - `POST /api/v1/explanations`
+  - `POST /api/v1/recommendations`
+  - `POST /api/v1/learning-roadmap`

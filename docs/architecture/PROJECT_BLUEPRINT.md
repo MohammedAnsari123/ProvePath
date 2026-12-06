@@ -6,42 +6,42 @@
 
 ---
 
-## 1. Existing Workspace Inspection & Architectural Conflicts
+## 1. Active Monorepo Architecture
 
-### Existing Implementation Found
-- `Frontend-user/` — React + Vite + JavaScript + Tailwind CSS (14 MVP1 pages, Zustand, Axios, passing SSR route tests & Vite build)
-- `Frontend-admin/` — React + Vite + JavaScript + Tailwind CSS (10 admin pages, Zustand, Axios, passing SSR route tests & Vite build)
-- `backend-node/` — Node.js + Express + JavaScript + Mongoose/MongoDB (14 route/controller/service modules, Zod validation, JWT auth, separate `User` and `Admin` schemas, passing 8/8 tests)
-- `backend-python/` — Python + FastAPI (`health.py`, `explanations.py`, `recommendations.py`, Gemini provider, passing 4/4 pytest tests)
-- `Documents/` — 7 existing markdown documents
-- `UI stitch_provepath_saas_platform_design_system/` — UI design system & HTML screen references
-
-### Confirmed Decision
-- **Active Stack:** Keep and expand the existing **JavaScript + MongoDB (MERN)** codebase (`Frontend-user`, `Frontend-admin`, `backend-node`, `backend-python`) with **pnpm workspaces + Turborepo** and shared JS packages (`packages/contracts`, `packages/validation`, `packages/utils`), expanding to all **26 student routes** and **10 admin routes**.
-- **Missing Credentials (`.env`):** No live credentials are configured for MongoDB Atlas, Judge0 (`JUDGE0_API_KEY`), Cloudflare R2, Razorpay, Gemini, Groq, or Hugging Face. Local MongoDB + mock/development adapters are used until credentials are provided.
-
----
-
-## 2. Target Monorepo Architecture (Master Prompt)
+ProvePath is built as a **pnpm + Turborepo** monorepo keeping the **JavaScript MERN stack** (`Frontend-user`, `Frontend-admin`, `backend-node`) together with an isolated **Python FastAPI** AI microservice (`backend-python`) and shared workspace packages (`packages/*`).
 
 ```text
-provepath/
-├── apps/
-│   ├── student/          # React + Vite + TypeScript + Tailwind + shadcn/ui (26 routes)
-│   ├── admin/            # React + Vite + TypeScript + Tailwind + shadcn/ui (10 routes)
-│   ├── api/              # Node.js + Express + TypeScript + Drizzle ORM (14 modules)
-│   └── ai-service/       # Python + FastAPI + Gemini/Groq/HF (3 modules, 4 endpoints)
+ProvePath/
+├── Frontend-user/                     # Student React + Vite + Tailwind app (Port 5173, 26+ routes)
+├── Frontend-admin/                    # Admin React + Vite + Tailwind app (Port 5174, 10 /admin/* routes)
+├── backend-node/                      # Node.js + Express + Mongoose/MongoDB API (Port 4000, 14 modules, 29 models)
+├── backend-python/                    # Python + FastAPI AI service (Port 8000, Gemini / Groq / HF)
 ├── packages/
-│   ├── types/            # Shared TypeScript interfaces & DTOs
-│   ├── contracts/        # Shared API contracts & route constants
-│   ├── validation/       # Shared Zod validation schemas
-│   └── utils/            # Shared pure utilities
-├── docs/                 # Architecture, API, Database & Progress documentation
+│   ├── contracts/                     # Shared API contract constants (@provepath/contracts)
+│   ├── theme/                         # Shared ProvePath design tokens (@provepath/theme)
+│   ├── utils/                         # Shared pure utilities (@provepath/utils)
+│   └── validation/                    # Shared Zod validation schemas (@provepath/validation)
+├── docs/                              # Architecture, API, Database, Deployment & Progress docs
+├── Documents/                         # High-level project, setup & roadmap docs
 ├── turbo.json
 └── pnpm-workspace.yaml
 ```
 
-### Authority & Security Boundaries
-- **Node.js API (`apps/api`)** is the single source of truth for auth, RBAC (`STUDENT`, `ADMIN`, `SUPER_ADMIN`), Drizzle DB writes, deterministic scoring, and Razorpay verification.
-- **Python AI Service (`apps/ai-service`)** handles AI explanations, skill-gap recommendations, and learning roadmaps only. It never overwrites official scores.
-- **Judge0** executes untrusted student code in isolation — never `eval()` or local `child_process`.
+---
+
+## 2. Authority & Security Boundaries
+
+- **Node.js API (`backend-node`):** Single source of truth for authentication (JWT access tokens + HTTP-only rotating refresh tokens), RBAC (`student`, `admin`, `super_admin`, `content_admin`, `assessment_manager`, `support_admin`), MongoDB persistence, deterministic scoring, credential issuance, and external integration orchestration.
+- **Python AI Service (`backend-python`):** Isolated behind `X-Internal-Service-Key`. Handles answer explanations, skill-gap recommendations, and learning roadmaps using `ProviderRouter` (Gemini → Groq → Hugging Face fallback). Never modifies official scores.
+- **Judge0 (`judge0.api.js`):** Executes untrusted student code in isolation — never `eval()` or local `child_process` on Node/Python servers.
+- **Assessment Integrity:** Correct answers and hidden test cases remain server-side in MongoDB until after attempt submission (`GET /api/v1/assessments/:id/questions` returns sanitized questions).
+
+---
+
+## 3. Design System & Navigation Architecture
+
+- **Brand Direction:** Premium SaaS / Career Intelligence with dual **Light + Dark** theme support.
+  - Dark palette: `#101713` background, `#18251D` surface, `#B8F36B` accent, `#F3F5EF` text.
+- **Two Purpose-Built Shells:**
+  - **Student Workspace (`Frontend-user`):** Hybrid top navbar (breadcrumbs, global search, quick Start Assessment CTA, theme toggle, notifications, profile menu) + collapsible left sidebar grouped by `OVERVIEW`, `ASSESS & PROVE`, `UNDERSTAND & IMPROVE`, and `DEMONSTRATE`.
+  - **Admin Console (`Frontend-admin`):** Information-dense operational shell under `/admin/*` for managing students, skills, topics, questions, assessments, attempt reports, and system settings.

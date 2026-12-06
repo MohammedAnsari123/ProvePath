@@ -4,7 +4,8 @@
 
 ### `backend-node` (Node.js + Express + MongoDB)
 - **Root Directory:** `backend-node`
-- **Start Command:** `npm start` (`node src/server.js`)
+- **Start Command:** `pnpm start` (`node src/server.js`)
+- **Database Initialization (Production Safe):** `NODE_ENV=production node src/database/seed-runner.js` (seeds taxonomy, questions, challenges, assessments, plans, achievements, settings; skips dev test accounts automatically)
 - **Required Env Vars:**
   - `NODE_ENV=production`
   - `PORT=4000`
@@ -19,10 +20,11 @@
 
 ### `backend-python` (FastAPI AI Service)
 - **Root Directory:** `backend-python`
-- **Build/Start:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (or `Dockerfile`)
+- **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (or `Dockerfile`)
 - **Required Env Vars:**
   - `APP_ENV=production`
   - `AI_SERVICE_INTERNAL_KEY=<same-shared-internal-key>`
+  - `LLM_PROVIDER=gemini`
   - `GEMINI_API_KEY=<gemini-key>`
   - `GROQ_API_KEY=<groq-fallback-key>`
   - `HF_API_KEY=<huggingface-fallback-key>`

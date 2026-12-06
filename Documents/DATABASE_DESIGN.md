@@ -1,15 +1,16 @@
 # Database Design (MongoDB + Mongoose)
 
-ProvePath uses **MongoDB** via **Mongoose** in `backend-node/src/models/`.
+ProvePath uses **MongoDB** via **Mongoose** in `backend-node/src/models/` with **29 models** organized across 5 domains:
 
-## Core Collections
+1. **Identity, RBAC & Accounts:** `User`, `StudentProfile`, `Admin`, `Role`, `RefreshToken`, `Institution`, `RecruiterProfile`
+2. **Skill Taxonomy & Content:** `SkillCategory`, `Skill`, `Topic`, `Question`, `CodingChallenge`, `Assessment`
+3. **Assessment Execution & AI Feedback:** `AssessmentAttempt`, `Submission`, `AIFeedback`, `AIRecommendation`, `UserSkillProgress`
+4. **Learning, Gamification & Verification:** `LearningResource`, `RoadmapTemplate`, `LearningRoadmap`, `Achievement`, `Evidence`, `Credential`, `PublicProfile`
+5. **SaaS Operations & Governance:** `SubscriptionPlan`, `NotificationTemplate`, `SystemSetting`, `AuditLog`
 
-- **`users`**: `name`, `email`, `passwordHash`, `role` (`student` | `admin`), timestamps
-- **`studentprofiles`**: `userId` (ref `User`, unique), `college`, `course`, `currentYear`, `graduationYear`, `onboardingCompleted`
-- **`skills`**: `slug`, `name`, `description`, `status` (`active` | `upcoming` | `archived`), `displayOrder`
-- **`topics`**: `skillId` (ref `Skill`), `slug`, `name`, `description`, `displayOrder`
-- **`questions`**: `topicId` (ref `Topic`), `type` (`mcq` | `output_prediction` | `debugging` | `coding`), `difficulty`, `marks`, `prompt`, `codeSnippet`, `starterCode`, `options` (embedded with `isCorrect`), `expectedOutput`, `expectedFixCode`, `testCases` (embedded with `isHidden`), `referenceExplanation`
-- **`assessments`**: `skillId` (ref `Skill`), `title`, `description`, `difficulty`, `durationMinutes`, `passingPercentage`, `questionIds` (ordered refs), `isPublished`
-- **`assessmentattempts`**: `userId`, `assessmentId`, `status` (`in_progress` | `submitted` | `evaluated` | `timed_out`), `startedAt`, `expiresAt`, `submittedAt`, `answers`, `totalScore`, `maxScore`, `percentage`, `passed`, `topicBreakdown`
-- **`airecommendations`**: `userId`, `attemptId`, `topicId`, `recommendation`, `priority` (MVP 2)
-- **`publicprofiles`** & **`evidences`**: shareable student skill profiles and verified assessment proof (MVP 3)
+## Idempotent Initialization
+- Entrypoint: `backend-node/src/database/seed-runner.js` (`pnpm --filter provepath-backend-node run seed`)
+- Modular seeders in `backend-node/src/database/seeds/` upsert/insert-if-missing without overwriting existing user records.
+- Development test accounts (`seed-dev-accounts.js`) are automatically skipped when `NODE_ENV=production`.
+
+For full field-level schema details, see [DATABASE_SCHEMA.md](../docs/database/DATABASE_SCHEMA.md).
