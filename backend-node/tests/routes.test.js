@@ -278,7 +278,9 @@ test('All 14 controllers execute successfully with mocked Mongoose queries', asy
 
   // 9. resultsController.getResult
   t.mock.method(AssessmentAttempt, 'findOne', () => ({
-    populate: async () => ({ _id: 'att1', percentage: 85, passed: true }),
+    populate: () => ({
+      populate: async () => ({ _id: 'att1', percentage: 85, passed: true }),
+    }),
   }));
   const resResult = createMockRes();
   await resultsController.getResult(

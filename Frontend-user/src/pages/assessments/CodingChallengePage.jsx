@@ -108,7 +108,7 @@ export default function CodingChallengePage() {
                   }}
                   className={`px-3 py-1 rounded text-xs font-mono ${
                     selectedQuestion?._id === q._id
-                      ? 'bg-primary text-[#101513] font-bold'
+                      ? 'bg-primary text-on-primary font-bold'
                       : 'bg-background border border-outline text-on-surface-secondary'
                   }`}
                 >

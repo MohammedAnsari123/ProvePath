@@ -55,10 +55,12 @@ export default function DetailedReportPage() {
           Topic Performance
         </h2>
         <div className="space-y-4">
-          {(report.topicBreakdown || []).map((tb) => (
-            <div key={tb.topicId}>
+          {(report.topicBreakdown || []).map((tb, idx) => (
+            <div key={tb.topicId?._id || tb.topicId || idx}>
               <div className="flex justify-between mb-1">
-                <span className="font-inter text-on-surface text-sm">{tb.topicId}</span>
+                <span className="font-inter text-on-surface text-sm">
+                  {tb.topicId?.name || tb.topicId}
+                </span>
                 <span
                   className={`font-mono text-sm font-bold ${tb.percentage >= 60 ? 'text-primary' : 'text-red-400'}`}
                 >
@@ -82,6 +84,13 @@ export default function DetailedReportPage() {
           {(report.answers || []).map((a, i) => {
             const q = a.questionId;
             if (!q) return null;
+            let displayAnswer = a.textResponse || a.codeResponse || a.answer || '';
+            if (q.type === 'mcq' && a.selectedOptionId) {
+              const matched = (q.options || []).find(
+                (o) => String(o._id) === String(a.selectedOptionId)
+              );
+              displayAnswer = matched ? `${matched.label ? `${matched.label}. ` : ''}${matched.text}` : String(a.selectedOptionId);
+            }
             return (
               <div key={i} className="border-b border-outline pb-6 last:border-0 last:pb-0">
                 <div className="flex items-start justify-between mb-2">
@@ -100,7 +109,7 @@ export default function DetailedReportPage() {
                 )}
                 <div className="text-sm font-inter">
                   <span className="text-on-surface-secondary">Your answer: </span>
-                  <span className="text-on-surface font-mono">{a.answer || '(no answer)'}</span>
+                  <span className="text-on-surface font-mono">{displayAnswer || '(no answer)'}</span>
                 </div>
               </div>
             );
@@ -111,7 +120,7 @@ export default function DetailedReportPage() {
       <div className="mt-6 flex gap-4">
         <Link
           to="/assessments"
-          className="flex-1 text-center bg-primary text-[#101513] font-grotesk font-semibold py-3 rounded-xl hover:bg-[#1fa871] transition-colors"
+          className="flex-1 text-center bg-primary text-on-primary font-grotesk font-semibold py-3 rounded-xl hover:bg-primary-hover transition-colors"
         >
           Take Another Assessment →
         </Link>

@@ -94,7 +94,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary text-[#101513] font-semibold py-2.5 rounded-lg hover:bg-[#1fa871] transition-colors disabled:opacity-50"
+            className="w-full bg-primary text-on-primary font-semibold py-2.5 rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
           >
             {loading
               ? mode === 'register'

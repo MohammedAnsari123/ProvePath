@@ -75,7 +75,7 @@ export default function ReassessPage() {
                       </div>
                       <Link
                         to={`/assessments/${a._id}/instructions`}
-                        className="bg-primary text-[#101513] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-[#1fa871]"
+                        className="bg-primary text-on-primary font-semibold text-sm px-4 py-2 rounded-lg hover:bg-primary-hover"
                       >
                         Reassess Now →
                       </Link>

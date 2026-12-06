@@ -161,7 +161,16 @@ export async function refreshAccessToken(rawRefreshToken) {
 
   const token = signAccessToken(account);
   const refreshToken = await issueRefreshToken(account._id, existing.accountType);
-  return { token, refreshToken };
+  return {
+    token,
+    refreshToken,
+    user: {
+      id: account._id,
+      name: account.name,
+      email: account.email,
+      role: account.role,
+    },
+  };
 }
 
 export async function logout(rawRefreshToken) {

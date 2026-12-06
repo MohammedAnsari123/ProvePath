@@ -49,7 +49,7 @@ export default function PracticeCenterPage() {
               </p>
               <Link
                 to={`/practice/${t._id}`}
-                className="inline-block bg-primary text-[#101513] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-[#1fa871] transition-colors"
+                className="inline-block bg-primary text-on-primary font-semibold text-sm px-4 py-2 rounded-lg hover:bg-primary-hover transition-colors"
               >
                 Practice Topic →
               </Link>

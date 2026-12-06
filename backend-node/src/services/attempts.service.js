@@ -52,13 +52,27 @@ export async function saveAnswer(attemptId, userId, { questionId, answer, marked
     throw new AppError('Assessment time limit expired', 400, 'ATTEMPT_EXPIRED');
   }
 
+  const question = await Question.findById(questionId).select('type');
   const idx = attempt.answers.findIndex((a) => a.questionId?.toString() === questionId);
-  if (idx >= 0) {
-    if (answer !== undefined) attempt.answers[idx].answer = answer;
-    if (markedForReview !== undefined) attempt.answers[idx].markedForReview = markedForReview;
-  } else {
-    attempt.answers.push({ questionId, answer, markedForReview: Boolean(markedForReview) });
+  const entry = idx >= 0 ? attempt.answers[idx] : { questionId };
+
+  if (answer !== undefined) {
+    if (question?.type === 'mcq') {
+      entry.selectedOptionId = answer || undefined;
+    } else if (question?.type === 'coding') {
+      entry.codeResponse = answer;
+    } else {
+      entry.textResponse = answer;
+    }
   }
+  if (markedForReview !== undefined) {
+    entry.isMarkedForReview = Boolean(markedForReview);
+  }
+
+  if (idx < 0) {
+    attempt.answers.push(entry);
+  }
+  attempt.markModified('answers');
   await attempt.save();
   return attempt;
 }
@@ -95,12 +109,14 @@ export async function submitAttempt(attemptId, userId) {
     let isCorrect = false;
     if (question.type === 'mcq') {
       const correctOption = question.options.find((o) => o.isCorrect);
-      isCorrect = Boolean(correctOption && userAnswer.answer === correctOption._id?.toString());
+      const chosenId = userAnswer.selectedOptionId?.toString();
+      isCorrect = Boolean(correctOption && chosenId === correctOption._id?.toString());
     } else if (question.type === 'output_prediction' || question.type === 'debugging') {
-      isCorrect = userAnswer.answer?.trim() === question.expectedOutput?.trim();
+      isCorrect = userAnswer.textResponse?.trim() === question.expectedOutput?.trim();
     }
 
     userAnswer.isCorrect = isCorrect;
+    userAnswer.awardedMarks = isCorrect ? marks : 0;
     if (isCorrect) {
       totalScore += marks;
       topicMap[topicId].score += marks;

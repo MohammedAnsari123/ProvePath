@@ -1,0 +1,17 @@
+{
+  "name": "@provepath/theme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./tokens.css": "./tokens.css"
+  },
+  "dependencies": {
+    "lucide-react": "^0.483.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

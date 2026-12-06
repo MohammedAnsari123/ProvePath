@@ -63,9 +63,11 @@ export default function AssessmentResultPage() {
             Topic Breakdown
           </h2>
           <div className="space-y-3">
-            {(result.topicBreakdown || []).map((tb) => (
-              <div key={tb.topicId} className="flex items-center justify-between">
-                <span className="text-on-surface-secondary text-sm font-inter">{tb.topicId}</span>
+            {(result.topicBreakdown || []).map((tb, idx) => (
+              <div key={tb.topicId?._id || tb.topicId || idx} className="flex items-center justify-between">
+                <span className="text-on-surface-secondary text-sm font-inter">
+                  {tb.topicId?.name || tb.topicId}
+                </span>
                 <div className="flex items-center gap-3">
                   <div className="w-32 bg-background rounded-full h-2">
                     <div className="bg-primary h-2 rounded-full" style={{ width: `${tb.percentage}%` }} />
@@ -90,7 +92,7 @@ export default function AssessmentResultPage() {
           </Link>
           <Link
             to="/assessments"
-            className="flex-1 text-center bg-primary text-[#101513] font-grotesk font-semibold py-3 rounded-xl hover:bg-[#1fa871] transition-colors"
+            className="flex-1 text-center bg-primary text-on-primary font-grotesk font-semibold py-3 rounded-xl hover:bg-primary-hover transition-colors"
           >
             Take Another →
           </Link>

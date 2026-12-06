@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ThemeToggle } from '../../../../packages/theme/src/index.js';
 import Footer from '../../components/layout/Footer.jsx';
 
 const features = [
@@ -51,7 +52,8 @@ export default function LandingPage() {
           <span className="font-grotesk font-bold text-xl">
             Prove<span className="text-primary">Path</span>
           </span>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <ThemeToggle compact />
             <Link
               to="/login"
               className="text-on-surface-secondary hover:text-on-surface text-sm transition-colors"
@@ -60,7 +62,7 @@ export default function LandingPage() {
             </Link>
             <Link
               to="/register"
-              className="bg-primary text-[#101513] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-[#1fa871] transition-colors"
+              className="bg-primary text-on-primary font-semibold text-sm px-4 py-2 rounded-lg hover:bg-primary-hover transition-colors"
             >
               Get Started
             </Link>
@@ -84,7 +86,7 @@ export default function LandingPage() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             to="/register"
-            className="bg-primary text-[#101513] font-grotesk font-bold text-lg px-8 py-4 rounded-xl hover:bg-[#1fa871] transition-colors"
+            className="bg-primary text-on-primary font-grotesk font-bold text-lg px-8 py-4 rounded-xl hover:bg-primary-hover transition-colors"
           >
             Take Your First Assessment →
           </Link>
@@ -140,7 +142,7 @@ export default function LandingPage() {
           </p>
           <Link
             to="/register"
-            className="bg-primary text-[#101513] font-grotesk font-bold text-lg px-8 py-4 rounded-xl hover:bg-[#1fa871] transition-colors inline-block"
+            className="bg-primary text-on-primary font-grotesk font-bold text-lg px-8 py-4 rounded-xl hover:bg-primary-hover transition-colors inline-block"
           >
             Start for Free →
           </Link>

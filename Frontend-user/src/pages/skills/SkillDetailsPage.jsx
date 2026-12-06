@@ -116,7 +116,7 @@ export default function SkillDetailsPage() {
                   </div>
                   <Link
                     to={`/assessments/${a._id}/instructions`}
-                    className="bg-primary text-[#101513] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-[#1fa871] transition-colors text-center"
+                    className="bg-primary text-on-primary font-semibold text-sm px-4 py-2 rounded-lg hover:bg-primary-hover transition-colors text-center"
                   >
                     Start Assessment →
                   </Link>

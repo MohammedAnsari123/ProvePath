@@ -1,3 +1,4 @@
+@import '../../../packages/theme/tokens.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,7 +6,8 @@
 @layer base {
   html,
   body {
-    background-color: #101513;
-    color: #edf2ee;
+    background-color: var(--pp-bg);
+    color: var(--pp-text);
+    transition: background-color 150ms ease, color 150ms ease;
   }
 }

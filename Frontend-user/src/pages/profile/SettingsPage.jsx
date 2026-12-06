@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ThemeToggle } from '../../../../packages/theme/src/index.js';
 import AppShell from '../../components/layout/AppShell.jsx';
 import Card from '../../components/common/Card.jsx';
 import Input from '../../components/common/Input.jsx';
@@ -53,6 +54,17 @@ export default function SettingsPage() {
     <AppShell>
       <div className="max-w-2xl mx-auto">
         <h1 className="font-grotesk font-bold text-3xl text-on-surface mb-8">Settings</h1>
+        <Card className="mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-grotesk font-semibold text-lg text-on-surface">Appearance</h2>
+              <p className="text-on-surface-secondary text-sm">
+                Choose Light, Dark, or follow your system preference.
+              </p>
+            </div>
+            <ThemeToggle />
+          </div>
+        </Card>
         <Card className="mb-6">
           <h2 className="font-grotesk font-semibold text-lg text-on-surface mb-6">
             Change Password

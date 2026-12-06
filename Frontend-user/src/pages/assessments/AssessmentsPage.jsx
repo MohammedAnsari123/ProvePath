@@ -99,7 +99,7 @@ export default function AssessmentsPage() {
               </div>
               <Link
                 to={`/assessments/${a._id}/instructions`}
-                className="block w-full text-center bg-primary text-[#101513] font-grotesk font-semibold py-2.5 rounded-lg hover:bg-[#1fa871] transition-colors"
+                className="block w-full text-center bg-primary text-on-primary font-grotesk font-semibold py-2.5 rounded-lg hover:bg-primary-hover transition-colors"
               >
                 Start Assessment →
               </Link>

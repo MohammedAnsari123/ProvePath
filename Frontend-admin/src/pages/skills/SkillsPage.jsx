@@ -83,7 +83,7 @@ export default function SkillsPage() {
         <button
           type="submit"
           disabled={saving}
-          className="bg-primary text-[#101513] font-semibold text-sm py-2 px-4 rounded-lg hover:bg-[#1fa871]"
+          className="bg-primary text-on-primary font-semibold text-sm py-2 px-4 rounded-lg hover:bg-primary-hover"
         >
           {saving ? 'Adding...' : '+ Add Skill'}
         </button>

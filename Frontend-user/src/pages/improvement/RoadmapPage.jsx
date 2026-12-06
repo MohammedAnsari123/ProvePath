@@ -56,7 +56,7 @@ export default function RoadmapPage() {
                 </div>
                 <Link
                   to={`/practice/${item.topic._id}`}
-                  className="bg-primary text-[#101513] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-[#1fa871] transition-colors"
+                  className="bg-primary text-on-primary font-semibold text-sm px-4 py-2 rounded-lg hover:bg-primary-hover transition-colors"
                 >
                   Start Practice →
                 </Link>

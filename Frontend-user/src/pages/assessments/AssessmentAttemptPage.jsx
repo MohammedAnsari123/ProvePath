@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import AppShell from '../../components/layout/AppShell.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
@@ -145,6 +145,7 @@ export default function AssessmentAttemptPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(null);
+  const pendingSavesRef = useRef({});
 
   useEffect(() => {
     async function load() {
@@ -157,6 +158,17 @@ export default function AssessmentAttemptPage() {
         setAssessment(aRes.data);
         setQuestions(qRes.data || []);
         setAttempt(attRes.data);
+        const hydratedAnswers = {};
+        const hydratedReview = {};
+        for (const a of attRes.data?.answers || []) {
+          const qId = a.questionId?._id || a.questionId;
+          if (!qId) continue;
+          const val = a.selectedOptionId || a.textResponse || a.codeResponse;
+          if (val !== undefined && val !== null) hydratedAnswers[qId] = val;
+          if (a.isMarkedForReview) hydratedReview[qId] = true;
+        }
+        setAnswers(hydratedAnswers);
+        setReviewFlags(hydratedReview);
       } catch (err) {
         console.error(err);
       } finally {
@@ -169,7 +181,12 @@ export default function AssessmentAttemptPage() {
   function handleAnswerChange(questionId, value) {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
     if (attemptId) {
-      saveAnswer(attemptId, questionId, value, reviewFlags[questionId]).catch(console.error);
+      pendingSavesRef.current[questionId] = saveAnswer(
+        attemptId,
+        questionId,
+        value,
+        reviewFlags[questionId]
+      ).catch(console.error);
     }
   }
 
@@ -177,7 +194,12 @@ export default function AssessmentAttemptPage() {
     const nextFlag = !reviewFlags[questionId];
     setReviewFlags((prev) => ({ ...prev, [questionId]: nextFlag }));
     if (attemptId) {
-      saveAnswer(attemptId, questionId, answers[questionId], nextFlag).catch(console.error);
+      pendingSavesRef.current[questionId] = saveAnswer(
+        attemptId,
+        questionId,
+        answers[questionId],
+        nextFlag
+      ).catch(console.error);
     }
   }
 
@@ -185,6 +207,7 @@ export default function AssessmentAttemptPage() {
     if (!attemptId) return;
     setSubmitting(true);
     try {
+      await Promise.all(Object.values(pendingSavesRef.current));
       const res = await submitAttempt(attemptId);
       navigate(`/assessments/${id}/result/${res.data._id}`);
     } catch (err) {
@@ -240,7 +263,7 @@ export default function AssessmentAttemptPage() {
                     onClick={() => setCurrentIdx(i)}
                     className={`w-full aspect-square rounded-lg text-sm font-mono font-bold transition-colors ${
                       i === currentIdx
-                        ? 'bg-primary text-[#101513]'
+                        ? 'bg-primary text-on-primary'
                         : reviewFlags[q._id]
                           ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40'
                           : answers[q._id]

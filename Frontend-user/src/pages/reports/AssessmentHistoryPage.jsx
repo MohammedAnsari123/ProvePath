@@ -38,7 +38,7 @@ export default function AssessmentHistoryPage() {
             <p className="text-on-surface-secondary mb-4">No assessments taken yet.</p>
             <Link
               to="/assessments"
-              className="bg-primary text-[#101513] font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-[#1fa871] transition-colors inline-block"
+              className="bg-primary text-on-primary font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-primary-hover transition-colors inline-block"
             >
               Start Now →
             </Link>

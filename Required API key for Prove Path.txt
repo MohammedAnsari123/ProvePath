@@ -1,0 +1,86 @@
+Here is the complete list of keys ProvePath uses and a step-by-step guide to getting each one.
+
+---
+
+### 1. Database: `MONGO_URI` (MongoDB Atlas — Free Tier)
+*(Optional locally if you already have local MongoDB running on `mongodb://127.0.0.1:27017/provepath`.)*
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and sign in or create a free account.
+2. Click **Create** → choose the **M0 Free** shared cluster → select a region near you → click **Create Deployment**.
+3. Under **Database Access**, create a database user with a username and password (save the password).
+4. Under **Network Access**, click **Add IP Address** → **Allow Access from Anywhere** (`0.0.0.0/0`) for development/Railway, or add your IP.
+5. Click **Connect** → **Drivers** → copy the connection string (`mongodb+srv://<user>:<password>@...`) and put it in `backend-node/.env` as `MONGO_URI`.
+
+---
+
+### 2. Local Security Keys: `JWT_SECRET` & `AI_SERVICE_INTERNAL_KEY`
+*(You generate these yourself — no external account needed.)*
+Run this in PowerShell to generate two secure random strings:
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+- Put the first value in `backend-node/.env` as `JWT_SECRET`.
+- Put the second value in **both** `backend-node/.env` and `backend-python/.env` as `AI_SERVICE_INTERNAL_KEY`.
+
+---
+
+### 3. AI Keys (Get at least **Gemini** or **Groq** — both have free tiers)
+
+#### A. `GEMINI_API_KEY` (Primary AI Provider)
+1. Go to [Google AI Studio](https://aistudio.google.com/) and sign in with your Google account.
+2. Click **Get API key** in the left sidebar.
+3. Click **Create API key** → choose or create a Google Cloud project.
+4. Copy the generated key (`AIza...`) into `backend-python/.env` as `GEMINI_API_KEY`.
+
+#### B. `GROQ_API_KEY` (Fast Fallback Provider — Optional)
+1. Go to [Groq Console](https://console.groq.com/) and sign in.
+2. Open **API Keys** in the left menu → click **Create API Key**.
+3. Name it `provepath` → copy the key (`gsk_...`) into `backend-python/.env` as `GROQ_API_KEY`.
+
+#### C. `HF_API_KEY` (Second Fallback — Optional)
+1. Go to [Hugging Face](https://huggingface.co/) → sign in → **Settings** → **Access Tokens**.
+2. Click **Create new token** → choose **Read** (or **Make calls to Inference Providers**) → copy (`hf_...`) into `backend-python/.env` as `HF_API_KEY`.
+
+---
+
+### 4. Code Execution: `JUDGE0_API_KEY` (RapidAPI — Free Tier)
+*(Needed only when you want live code execution on `/assessments/:id/coding`; otherwise dev mode returns an unconfigured notice.)*
+1. Go to [RapidAPI Judge0 CE](https://rapidapi.com/judge0-official/api/judge0-ce) and sign in.
+2. Click **Subscribe to Test** → select the **Basic (Free)** plan.
+3. Open the **Endpoints** tab → copy the `X-RapidAPI-Key` value from the request headers panel.
+4. Put it in `backend-node/.env`:
+   - `JUDGE0_API_URL=https://judge0-ce.p.rapidapi.com`
+   - `JUDGE0_API_KEY=<your-rapidapi-key>`
+
+---
+
+### 5. File Storage: Cloudflare R2 (`R2_*` — Optional until file uploads are enabled)
+1. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com/) → open **R2 Object Storage**.
+2. Click **Create bucket** (e.g., `provepath-uploads`) → note `R2_BUCKET_NAME`.
+3. On the R2 overview page, copy your **Account ID** (`R2_ACCOUNT_ID`).
+4. Click **Manage R2 API Tokens** → **Create API token** → give **Object Read & Write** permission for your bucket.
+5. Copy **Access Key ID** (`R2_ACCESS_KEY_ID`) and **Secret Access Key** (`R2_SECRET_ACCESS_KEY`) into `backend-node/.env`.
+
+---
+
+### 6. Payments: Razorpay (`RAZORPAY_*` — Optional until paid plans are enabled)
+1. Sign up at [Razorpay](https://dashboard.razorpay.com/) and switch to **Test Mode** (top bar).
+2. Go to **Account & Settings** → **API Keys**.
+3. Click **Generate Test Key** → copy **Key Id** (`RAZORPAY_KEY_ID`) and **Key Secret** (`RAZORPAY_KEY_SECRET`) into `backend-node/.env`.
+
+---
+
+### 7. Frontend URLs (`Frontend-user/.env` & `Frontend-admin/.env`)
+No API keys are needed in the frontends. Set only:
+```env
+VITE_API_URL=http://localhost:4000/api/v1
+```
+*(In production, replace `http://localhost:4000/api/v1` with your deployed Railway `backend-node` URL + `/api/v1`.)*
+
+---
+
+### Minimum Keys to Run Locally Right Now
+To test everything locally (auth, assessments, AI feedback), you only need:
+1. `MONGO_URI` (already defaults to local MongoDB if installed)
+2. `JWT_SECRET` & `AI_SERVICE_INTERNAL_KEY`
+3. `GEMINI_API_KEY` (or `GROQ_API_KEY`)
+4. `JUDGE0_API_KEY` (only if testing live code execution)

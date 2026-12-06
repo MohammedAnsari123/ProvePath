@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ThemeProvider } from '../../packages/theme/src/index.js';
 import useAdminAuthStore from './store/adminAuthStore.js';
 import apiClient from './services/apiClient.js';
 import AppRoutes from './routes/AppRoutes.jsx';
@@ -14,5 +15,9 @@ export default function App() {
     }
   }, [token]);
 
-  return <AppRoutes />;
+  return (
+    <ThemeProvider>
+      <AppRoutes />
+    </ThemeProvider>
+  );
 }

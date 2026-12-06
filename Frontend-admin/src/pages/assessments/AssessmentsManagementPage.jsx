@@ -139,7 +139,7 @@ export default function AssessmentsManagementPage() {
         <button
           type="submit"
           disabled={saving || !selectedSkillId}
-          className="bg-primary text-[#101513] font-semibold text-sm py-2 px-4 rounded-lg hover:bg-[#1fa871] disabled:opacity-50"
+          className="bg-primary text-on-primary font-semibold text-sm py-2 px-4 rounded-lg hover:bg-primary-hover disabled:opacity-50"
         >
           {saving ? 'Creating...' : '+ Create'}
         </button>
